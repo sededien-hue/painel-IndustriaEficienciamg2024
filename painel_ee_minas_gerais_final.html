@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel EE — Minas Gerais</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #f4f3ef;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: rgba(0,0,0,0.08);
+  --border-med: rgba(0,0,0,0.14);
+  --text: #1a1a18;
+  --text-muted: #6b6b65;
+  --text-faint: #9e9e96;
+  --blue: #1a5fa8;
+  --blue-light: #e8f0fb;
+  --blue-mid: #3d7fd4;
+  --green: #2d7a45;
+  --green-light: #e6f4ec;
+  --amber: #8a5200;
+  --amber-light: #fdf3e3;
+  --red: #8f2222;
+  --red-light: #faeaea;
+  --teal: #0d6e5a;
+  --teal-light: #e3f5f0;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.layout { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.sidebar-header {
+  padding: 22px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+.sidebar-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+.sidebar-sub {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 3px;
+}
+.sidebar-nav { padding: 12px 0; flex: 1; }
+.nav-section {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  padding: 12px 20px 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  border-left: 2px solid transparent;
+  transition: all .15s;
+  user-select: none;
+}
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active {
+  background: var(--blue-light);
+  color: var(--blue);
+  font-weight: 500;
+  border-left-color: var(--blue);
+}
+.nav-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+.nav-item.active .nav-dot { opacity: 1; }
+.sidebar-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-faint);
+  line-height: 1.5;
+}
+
+/* MAIN */
+.main { flex: 1; min-width: 0; overflow-y: auto; }
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.topbar-right { display: flex; align-items: center; gap: 18px; }
+.topbar-meta { font-size: 12px; color: var(--text-faint); white-space: nowrap; }
+.gov-logo { height: 38px; width: auto; display: block; object-fit: contain; }
+.content { padding: 28px; }
+
+/* SECTIONS */
+.section { display: none; }
+.section.active { display: block; }
+.section-head { margin-bottom: 20px; }
+.section-head h2 { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.section-head p { font-size: 13px; color: var(--text-muted); max-width: 620px; }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.card-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.card-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+.card-source {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 10px;
+  font-family: 'DM Mono', monospace;
+}
+
+/* KPI GRID */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.kpi-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; line-height: 1.4; }
+.kpi-value { font-size: 24px; font-weight: 600; line-height: 1; }
+.kpi-sub { font-size: 11px; color: var(--text-faint); margin-top: 4px; font-family: 'DM Mono', monospace; }
+.kpi-accent { width: 3px; height: 28px; border-radius: 2px; margin-right: 10px; flex-shrink: 0; }
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+/* LEGEND */
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+/* TABLE */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.data-table th {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-med);
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 11.5px;
+}
+.data-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg); }
+
+/* STATUS FLAGS */
+.flag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.flag-ok { background: var(--green-light); color: var(--green); }
+.flag-warn { background: var(--amber-light); color: var(--amber); }
+.flag-alert { background: var(--red-light); color: var(--red); }
+.flag-gap { background: var(--surface2); color: var(--text-faint); }
+
+/* GAUGE */
+.gauge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.gauge {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.gauge-label { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.4; }
+.gauge-track { background: var(--surface2); border-radius: 3px; height: 5px; margin-bottom: 8px; overflow: hidden; }
+.gauge-fill { height: 100%; border-radius: 3px; transition: width .4s; }
+.gauge-value { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+
+/* PROGRESS */
+.progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.progress-label { font-size: 12px; color: var(--text-muted); width: 200px; flex-shrink: 0; }
+.progress-track { flex: 1; background: var(--surface2); border-radius: 3px; height: 7px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; }
+.progress-val { font-size: 12px; font-weight: 600; width: 60px; text-align: right; }
+
+/* SIMULATOR */
+.slider-group { margin-bottom: 20px; }
+.slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.slider-label { font-size: 12px; color: var(--text-muted); width: 240px; flex-shrink: 0; line-height: 1.4; }
+.slider-val { font-size: 13px; font-weight: 600; min-width: 64px; text-align: right; font-family: 'DM Mono', monospace; }
+input[type=range] {
+  flex: 1;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
+.result-box {
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+.result-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.result-val { font-size: 18px; font-weight: 600; }
+
+/* SELECTOR BUTTONS */
+.sel-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.sel-btn {
+  padding: 5px 13px;
+  border-radius: 20px;
+  border: 1px solid var(--border-med);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  transition: all .15s;
+}
+.sel-btn:hover { border-color: var(--blue); color: var(--blue); }
+.sel-btn.sel { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* OPP CARDS */
+.opp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.opp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.opp-accent { display: block; width: 28px; height: 3px; border-radius: 2px; margin-bottom: 10px; }
+.opp-title { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+.opp-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+/* TRENDS */
+.trend-up { color: var(--green); font-size: 11px; font-weight: 500; }
+.trend-dn { color: var(--red); font-size: 11px; font-weight: 500; }
+.trend-st { color: var(--amber); font-size: 11px; font-weight: 500; }
+
+/* ROADMAP */
+.roadmap { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 8px; }
+.roadmap-phase {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.roadmap-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+  letter-spacing: 0.04em;
+}
+.roadmap-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.roadmap-items li { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; list-style: none; padding-left: 12px; position: relative; }
+.roadmap-items li::before { content: '–'; position: absolute; left: 0; color: var(--text-faint); }
+
+@media (max-width: 860px) {
+  .sidebar { display: none; }
+  .grid-2, .grid-3, .roadmap { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .content { padding: 16px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .topbar { align-items: flex-start; gap: 12px; }
+  .topbar-right { gap: 10px; }
+  .gov-logo { height: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">SEDE-MG · Diretoria de Energia</div>
+    <div class="sidebar-title">Eficiência Energética Industrial</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Visão geral</div>
+    <div class="nav-item active" onclick="nav('visao',this)"><span class="nav-dot"></span>Indicadores estratégicos</div>
+
+    <div class="nav-section">Consumo e emissões</div>
+    <div class="nav-item" onclick="nav('consumo',this)"><span class="nav-dot"></span>Consumo elétrico</div>
+    <div class="nav-item" onclick="nav('emissoes',this)"><span class="nav-dot"></span>Emissões de GEE</div>
+    <div class="nav-item" onclick="nav('intensidade',this)"><span class="nav-dot"></span>Intensidade elétrica</div>
+
+    <div class="nav-section">Setores</div>
+    <div class="nav-item" onclick="nav('setores',this)"><span class="nav-dot"></span>Análise setorial</div>
+
+    <div class="nav-section">Políticas</div>
+    <div class="nav-item" onclick="nav('instrumentos',this)"><span class="nav-dot"></span>Instrumentos e financ.</div>
+    <div class="nav-item" onclick="nav('oportunidades',this)"><span class="nav-dot"></span>Oportunidades de EE</div>
+  </nav>
+  <div class="sidebar-footer">
+    Fontes: EPE 2025 · SEEG 2024 · CEMIG · BDMG · IBGE/FJP
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="topbar-title">Indicadores estratégicos</span>
+    <div class="topbar-right">
+      <img class="gov-logo" src="assets/logo_governo_minas.png" alt="Governo de Minas">
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- VISÃO GERAL -->
+    <div id="sec-visao" class="section active">
+      <div class="section-head">
+        <h2>Visão geral — indicadores estratégicos</h2>
+        <p>Principais indicadores de eficiência energética industrial de Minas Gerais. Ano de referência: 2024. Dados provenientes de EPE, SEEG, CEMIG e BDMG.</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Consumo elétrico industrial MG (2024)</div>
+          <div class="kpi-value" style="color:var(--blue)">35,4 TWh</div>
+          <div class="kpi-sub">EPE 2025</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Participação industrial no consumo total MG</div>
+          <div class="kpi-value" style="color:var(--blue)">54%</div>
+          <div class="kpi-sub">EPE 2025</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Share MG no consumo industrial nacional</div>
+          <div class="kpi-value" style="color:var(--teal)">~18%</div>
+          <div class="kpi-sub">EPE 2025</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Renováveis na matriz elétrica MG</div>
+          <div class="kpi-value" style="color:var(--green)">98,1%</div>
+          <div class="kpi-sub">EPE / BEN 2025</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Intensidade elétrica MG (2022)</div>
+          <div class="kpi-value" style="color:var(--amber)">0,394</div>
+          <div class="kpi-sub">MWh/10³ R$[2010] · EPE/IBGE/FJP · Gráfico 11</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Intensidade elétrica Brasil (2022)</div>
+          <div class="kpi-value" style="color:var(--amber)">0,212</div>
+          <div class="kpi-sub">MWh/10³ R$[2010] · EPE/IBGE · Gráfico 12</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Emissões IPPU — processos industriais MG (2024)</div>
+          <div class="kpi-value" style="color:var(--red)">26,9 MtCO₂e</div>
+          <div class="kpi-sub">SEEG 2024/v12.0 · escopo IPPU</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Investimento CEMIG PEE acumulado</div>
+          <div class="kpi-value" style="color:var(--teal)">R$ 490,7 M</div>
+          <div class="kpi-sub">CEMIG 2019–2025</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Consumo elétrico por setor — MG vs Brasil (2024)</div>
+          <div class="card-sub">MG tem perfil muito mais industrializado que a média nacional</div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>Minas Gerais</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#97C459"></span>Brasil</span>
+          </div>
+          <div style="position:relative;height:200px"><canvas id="c-distrib" role="img" aria-label="Participação setorial MG vs Brasil">MG Industrial 54%, Brasil Industrial 36%</canvas></div>
+          <div class="card-source">EPE 2025</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Estrutura setorial — consumo industrial MG 2024</div>
+          <div class="card-sub">Metalurgia + Mineração = 58,9% do total</div>
+          <div style="position:relative;height:200px"><canvas id="c-setor2024" role="img" aria-label="Participação por setor no consumo industrial MG 2024">Metalurgia 39,6%, Mineração 19,3%</canvas></div>
+          <div class="card-source">EPE 2025</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSUMO -->
+    <div id="sec-consumo" class="section">
+      <div class="section-head">
+        <h2>Consumo elétrico industrial</h2>
+        <p>Evolução do consumo por setor em Minas Gerais entre 2015 e 2024. Metalurgia domina e cresce consistentemente.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Evolução histórica por setor (MWh) — 2015–2024</div>
+        <div class="card-sub">Sete segmentos principais do parque industrial mineiro</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#185FA5"></span>Metalurgia</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#1D9E75"></span>Mineração</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#BA7517"></span>Química</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#D85A30"></span>Min. Não-Metálicos</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#639922"></span>Alimentos</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#888780"></span>Borracha/Plástico</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#534AB7"></span>Papel/Celulose</span>
+        </div>
+        <div style="position:relative;height:300px"><canvas id="c-hist" role="img" aria-label="Evolução do consumo industrial por setor 2015 a 2024">Metalurgia cresce de 8,4 para 14 milhões MWh</canvas></div>
+        <div class="card-source">EPE 2025</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Consumo total MG (GWh) — 2015–2024</div>
+          <div style="position:relative;height:200px"><canvas id="c-totalmg" role="img" aria-label="Consumo total MG de 2015 a 2024">Cresce de 52.816 GWh em 2015 para 67.546 GWh em 2024</canvas></div>
+          <div class="card-source">EPE 2025</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Crescimento acumulado por setor — 2015→2024</div>
+          <div style="position:relative;height:200px"><canvas id="c-cresc" role="img" aria-label="Crescimento acumulado percentual por setor">Papel/celulose +82%, Metalurgia +66%</canvas></div>
+          <div class="card-source">EPE 2025</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Consumo desagregado por setor — 2024 (MWh)</div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Setor</th><th style="text-align:right">Consumo (MWh)</th><th style="text-align:right">Part. %</th><th style="text-align:right">Var. 2015→2024</th></tr></thead>
+            <tbody id="tabela-consumo"></tbody>
+          </table>
+        </div>
+        <div class="card-source">EPE 2025</div>
+      </div>
+    </div>
+
+    <!-- EMISSÕES -->
+    <div id="sec-emissoes" class="section">
+      <div class="section-head">
+        <h2>Emissões de Gases de Efeito Estufa</h2>
+        <p>Emissões de GEE em Minas Gerais por setor econômico e por categoria de processos industriais. Todos os gráficos desta seção utilizam a unidade MtCO₂e (GWP-AR5). Leia as notas de rodapé e a nota metodológica para detalhes de escopo.</p>
+      </div>
+      <div style="background:#fdf3e3;border:1px solid rgba(138,82,0,0.2);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;font-size:12.5px;color:#6b4800;line-height:1.6">
+        <strong>Nota metodológica:</strong> Todos os dados de emissões apresentados neste painel foram padronizados em MtCO₂e (GWP-AR5) pela equipe SEDE/MG-DIEN, com base na versão 12.0 do SEEG (Observatório do Clima, 2024). A Tabela 1 utiliza a série setorial agregada do SEEG. As Tabelas 2 e 3 correspondem às categorias e subcategorias de Processos Industriais, filtradas para Minas Gerais. As séries de cimento (Tabela 17) e metais (Tabela 14) foram igualmente padronizadas. Diferenças de escopo entre tabelas decorrem do recorte analítico adotado e não da unidade.
+      </div>
+      <div class="card">
+        <div class="card-title">Emissões por setor econômico MG — 2024 (MtCO₂e · GWP-AR5)</div>
+        <div class="card-sub">Série setorial agregada do SEEG (Tabela 1). Processos Industriais = 26,9 MtCO₂e (2024). MUTEFL = Mudança de Uso da Terra e Florestas.</div>
+        <div style="position:relative;height:240px"><canvas id="c-gee2024" role="img" aria-label="Emissões GEE por setor em MG 2024 em MtCO2e — Agropecuária 59,2; MUTEFL 55,2; Energia 38,8; Processos Industriais 26,9; Resíduos 9,9">Agropecuária 59,2; MUTEFL 55,2; Energia 38,8; Proc. Industriais 26,9 MtCO₂e</canvas></div>
+        <div class="card-source">SEEG 2024/v12.0 · Gráfico 1 da planilha</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Emissões por categoria de processos industriais (MtCO₂e · GWP-AR5)</div>
+          <div class="card-sub">Dados padronizados em MtCO₂e. Construídos a partir da base detalhada SEEG em CO₂e(t) GTP-AR5, filtrando Processos Industriais para MG · Gráfico 2</div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#185FA5"></span>Produção de metais</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#D85A30"></span>Cimento e mat. primas minerais</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#639922"></span>Indústria química</span>
+          </div>
+          <div style="position:relative;height:200px"><canvas id="c-ippu" role="img" aria-label="Emissões industriais por categoria em MtCO2e — produção de metais domina, seguida de cimento e materiais minerais; química com valores muito menores">Metais dominam (~15 MtCO₂e); Cimento e minerais em segundo (~11 MtCO₂e); Química com valores muito menores.</canvas></div>
+          <div class="card-source">SEEG 2024/v12.0 · Gráfico 2 · Unidade: MtCO₂e (GWP-AR5) · Ano de referência: 2023</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Subcategorias de processos industriais — 2015 vs 2023 (MtCO₂e · GWP-AR5)</div>
+          <div class="card-sub">Dados em MtCO₂e (GWP-AR5), base SEEG · Tabela 3 · Elaboração: SEDE/MG-DIEN</div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#185FA5"></span>2015</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#D85A30"></span>2023</span>
+          </div>
+          <div style="position:relative;height:200px"><canvas id="c-gee-comp" role="img" aria-label="Emissões por subcategoria comparando 2015 e 2023 em MtCO2e — ferro-gusa e aço dominam; cimento cresceu entre os dois anos">Ferro-gusa/aço domina; cimento cresce entre 2015 e 2023.</canvas></div>
+          <div class="card-source">SEEG 2024/v12.0 · Tabela 3 · Unidade: MtCO₂e (GWP-AR5) · Elaboração: SEDE/MG-DIEN</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Emissões da indústria do cimento MG (MtCO₂e · GWP-AR5) — 2015–2023</div>
+        <div class="card-sub">Fonte: Tabela 17 — planilha padronizada SEDE/MG-DIEN. Unidade: MtCO₂e. Pico em 2023: 7,43 MtCO₂e.</div>
+        <div style="position:relative;height:180px"><canvas id="c-cimento" role="img" aria-label="Emissões da indústria do cimento de 2015 a 2023 em MtCO2e — trajetória crescente de 5,77 em 2015 para 7,43 em 2023, com queda em 2022 (5,55) e retomada em 2023">Crescimento de 5,77 MtCO₂e (2015) para 7,43 MtCO₂e (2023), com queda em 2022.</canvas></div>
+        <div class="card-source">SEEG 2024/v12.0 · Tabela 17 · Unidade: MtCO₂e (GWP-AR5) · Elaboração: SEDE/MG-DIEN</div>
+      </div>
+    </div>
+
+    <!-- INTENSIDADE -->
+    <div id="sec-intensidade" class="section">
+      <div class="section-head">
+        <h2>Intensidade elétrica industrial</h2>
+        <p>MG é estruturalmente mais intensiva que a média nacional. A trajetória crescente reflete não apenas eficiência, mas também digitalização, automação e mudanças na composição do parque industrial.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">MG vs Brasil — 2011 a 2022 (MWh/10³ R$[2010])</div>
+        <div class="card-sub">Série com dado direto disponível na planilha final até 2022 · Gráfico 12</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#185FA5"></span>Minas Gerais</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#639922"></span>Brasil</span>
+        </div>
+        <div style="position:relative;height:250px"><canvas id="c-intens" role="img" aria-label="Intensidade elétrica MG vs Brasil de 2011 a 2022 — MG cresce de 0,31 para 0,39; Brasil permanece entre 0,19 e 0,21">MG cresce de 0,31 em 2011 para 0,39 em 2022; Brasil entre 0,19 e 0,21</canvas></div>
+        <div class="card-source">EPE / IBGE / FJP 2025 · Gráfico 12</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Consumo elétrico vs Valor Adicionado — índice base 2011 = 100 (2011–2022)</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#185FA5"></span>Consumo elétrico</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#1D9E75"></span>Valor adicionado</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#BA7517"></span>Intensidade elétrica</span>
+        </div>
+        <div style="position:relative;height:250px"><canvas id="c-indice" role="img" aria-label="Índices base 2011=100 de consumo elétrico, valor adicionado e intensidade elétrica de 2011 a 2022 — VA cai enquanto consumo se recupera, elevando intensidade">VA cai enquanto consumo se recupera, intensidade elétrica sobe até 2022</canvas></div>
+        <div class="card-source">EPE / IBGE / FJP 2025 · Gráfico 11</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Benchmarks de referência</div>
+        <div class="card-sub">Comparação com médias nacionais e metas internacionais. Dados de intensidade: 2022 (série completa disponível na planilha final).</div>
+        <div class="progress-row">
+          <span class="progress-label">Intensidade MG (2022)</span>
+          <div class="progress-track"><div class="progress-fill" style="width:100%;background:#185FA5"></div></div>
+          <span class="progress-val" style="color:#185FA5">0,394</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">Intensidade Brasil (2022)</span>
+          <div class="progress-track"><div class="progress-fill" style="width:54%;background:#639922"></div></div>
+          <span class="progress-val" style="color:#3B6D11">0,212</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">Meta IEA — melhoria anual necessária</span>
+          <div class="progress-track"><div class="progress-fill" style="width:20%;background:#BA7517"></div></div>
+          <span class="progress-val" style="color:#854F0B">+4%/ano</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">Taxa global observada (2019–2023)</span>
+          <div class="progress-track"><div class="progress-fill" style="width:4%;background:#E24B4A"></div></div>
+          <span class="progress-val" style="color:#A32D2D">0,2%/ano</span>
+        </div>
+        <div class="card-source">IEA 2025 · EPE Atlas EE 2024 · Gráficos 11 e 12</div>
+      </div>
+    </div>
+
+    <!-- SETORES -->
+    <div id="sec-setores" class="section">
+      <div class="section-head">
+        <h2>Análise setorial comparativa</h2>
+        <p>Perfil detalhado de consumo, crescimento e autoprodução por segmento industrial.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Análise por setor</div>
+        <div class="card-sub">Selecione um setor para ver KPIs e histórico específicos</div>
+        <div class="sel-group" id="setor-btns">
+          <button class="sel-btn sel" onclick="selectSetor('metal',this)">Metalurgia</button>
+          <button class="sel-btn" onclick="selectSetor('miner',this)">Mineração</button>
+          <button class="sel-btn" onclick="selectSetor('quim',this)">Química</button>
+          <button class="sel-btn" onclick="selectSetor('nmet',this)">Min. Não-Metálicos</button>
+          <button class="sel-btn" onclick="selectSetor('alim',this)">Alimentos</button>
+          <button class="sel-btn" onclick="selectSetor('borr',this)">Borracha/Plástico</button>
+          <button class="sel-btn" onclick="selectSetor('papel',this)">Papel/Celulose</button>
+        </div>
+        <div class="kpi-grid" id="kpi-setor" style="margin-bottom:14px"></div>
+        <div style="position:relative;height:220px"><canvas id="c-setor-hist" role="img" aria-label="Histórico do setor selecionado">Consumo histórico do setor selecionado.</canvas></div>
+        <div class="card-source">EPE 2025</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Autoprodução — Indústria de Metais (MW)</div>
+          <div style="position:relative;height:180px"><canvas id="c-metais" role="img" aria-label="Autoprodução na indústria de metais">Ferro-gusa: 174 MW hidro, 279 MW termo</canvas></div>
+          <div class="card-source">EPE 2025</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Autoprodução — Mineração e Não-Ferrosos (MW)</div>
+          <div style="position:relative;height:180px"><canvas id="c-miner" role="img" aria-label="Autoprodução na mineração">Solar 681 MW, Hidro 547 MW</canvas></div>
+          <div class="card-source">EPE 2025</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Características energéticas por setor</div>
+        <div class="card-sub">Síntese das principais rotas energéticas e oportunidades por segmento</div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Setor</th><th>Tipo de intensidade</th><th>Principal combustível</th><th>Oportunidade-chave</th></tr></thead>
+            <tbody>
+              <tr><td>Metalurgia / Siderurgia</td><td>Elétrica + Térmica</td><td>Carvão vegetal/mineral</td><td>EAF, DRI-H₂, WHR</td></tr>
+              <tr><td>Mineração</td><td>Elétrica</td><td>Diesel + Eletricidade</td><td>Eletrificação de frotas, solar</td></tr>
+              <tr><td>Cimento</td><td>Térmica + Elétrica</td><td>Carvão mineral</td><td>Pré-calcinadores, WHR, moagem vertical</td></tr>
+              <tr><td>Cal</td><td>Térmica</td><td>Carvão mineral e fósseis</td><td>Controle preditivo (IA), modernização de fornos</td></tr>
+              <tr><td>Química</td><td>Elétrica (menor)</td><td>Gás natural</td><td>Eletrificação, biometano, H₂ verde</td></tr>
+              <tr><td>Alimentos</td><td>Elétrica + Térmica</td><td>Biomassa</td><td>Motores eficientes, automação</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-source">Relatório SEDE-MG / PEMC 2015 / EPE Atlas EE 2024</div>
+      </div>
+    </div>
+
+    <!-- INSTRUMENTOS -->
+    <div id="sec-instrumentos" class="section">
+      <div class="section-head">
+        <h2>Instrumentos de financiamento e programas</h2>
+        <p>Dados do PEE/CEMIG e do BDMG — principais instrumentos com séries históricas disponíveis.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Economia de energia — projetos CEMIG PEE (GWh)</div>
+        <div class="card-sub">Salto de 26,4 GWh (2022) para 170,2 GWh (2025 parcial). Total acumulado: R$ 490,7 milhões investidos e ~18,5 milhões de beneficiados. Nota: valores originais na planilha em MWh — convertidos para GWh neste painel.</div>
+        <div style="position:relative;height:220px"><canvas id="c-cemig" role="img" aria-label="Economia de energia trimestral CEMIG 2022 a 2025">2022 total 26 GWh, 2023 132 GWh, 2024 159 GWh</canvas></div>
+        <div class="card-source">MRV Climático / CEMIG 2025</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Investimento PEE por subprograma (R$ milhões)</div>
+          <div style="position:relative;height:260px"><canvas id="c-pee" role="img" aria-label="Investimento por subprograma PEE">Hospitais R$154,7M, Cidades R$126,9M</canvas></div>
+          <div class="card-source">CEMIG 2025</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Desembolsos BDMG em EE (R$ milhões) — 2019–2024</div>
+          <div class="card-sub">Total: R$ 142,2 mi · Pico em 2023 (R$ 47,2 mi)</div>
+          <div style="position:relative;height:200px"><canvas id="c-bdmg" role="img" aria-label="Desembolsos BDMG em eficiência energética 2019 a 2024">Cresce de 5,2 em 2019 para 47,2 em 2023</canvas></div>
+          <div class="card-source">BDMG Relatórios de Sustentabilidade 2019–2024</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">BDMG Verde</div>
+          <div class="card-sub">Financiamento de projetos de eficiência e economia de energia</div>
+          <table class="data-table">
+            <tr><td style="color:var(--text-muted)">Elegibilidade</td><td>PJ faturamento ≥ R$ 16 MM</td></tr>
+            <tr><td style="color:var(--text-muted)">Prazo</td><td>Até 144 meses + 24 carência</td></tr>
+            <tr><td style="color:var(--text-muted)">Taxa</td><td>1,90% a.a. + Selic</td></tr>
+            <tr><td style="color:var(--text-muted)">Itens financiáveis</td><td>Aquecimento solar, edifícios e instalações eficientes</td></tr>
+          </table>
+          <div class="card-source">BDMG 2025</div>
+        </div>
+        <div class="card">
+          <div class="card-title">FINAME Fundo Clima</div>
+          <div class="card-sub">Aquisição de máquinas e equipamentos para redução de GEE</div>
+          <table class="data-table">
+            <tr><td style="color:var(--text-muted)">Elegibilidade</td><td>PJ faturamento ≥ R$ 16 MM</td></tr>
+            <tr><td style="color:var(--text-muted)">Prazo</td><td>Até 144 meses + 24 carência</td></tr>
+            <tr><td style="color:var(--text-muted)">Taxa</td><td>Especiais (BNDES)</td></tr>
+            <tr><td style="color:var(--text-muted)">Itens financiáveis</td><td>Máquinas com Selo Procel/PBE e equipamentos de EE</td></tr>
+          </table>
+          <div class="card-source">BDMG 2025</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPORTUNIDADES -->
+    <div id="sec-oportunidades" class="section">
+      <div class="section-head">
+        <h2>Oportunidades de eficiência energética</h2>
+        <p>Cinco eixos estratégicos identificados no estudo. Referências de potencial de redução provenientes do PNEf, cooperação Brasil-Alemanha e estudos setoriais.</p>
+      </div>
+      <div class="opp-grid">
+        <div class="opp-card">
+          <span class="opp-accent" style="background:#185FA5"></span>
+          <div class="opp-title" style="color:#185FA5">Gestão de energia (SGEE)</div>
+          <div class="opp-desc">ISO 50001 · Ciclo PDCA · Linha de Base Energética · diagnóstico por sistema produtivo. Primeiro passo para todos os setores.</div>
+        </div>
+        <div class="opp-card">
+          <span class="opp-accent" style="background:var(--teal)"></span>
+          <div class="opp-title" style="color:var(--teal)">Novas tecnologias</div>
+          <div class="opp-desc">DRI-H₂ · MOE · CCUS · Briquete Verde. Rotas de baixo carbono para siderurgia e cimento — horizonte 2030–2050.</div>
+        </div>
+        <div class="opp-card">
+          <span class="opp-accent" style="background:#534AB7"></span>
+          <div class="opp-title" style="color:#534AB7">Digitalização e automação</div>
+          <div class="opp-desc">IoT · SCADA · ML · Gêmeos digitais. Controle preditivo avançado reduz até 2% do consumo e 11% dos picos de potência.</div>
+        </div>
+        <div class="opp-card">
+          <span class="opp-accent" style="background:var(--red)"></span>
+          <div class="opp-title" style="color:var(--red)">Eletrificação industrial</div>
+          <div class="opp-desc">EAF · Frotas elétricas (trolley/truckless) · H₂ verde. Vale e Anglo American com metas de 30% de EE até 2030.</div>
+        </div>
+        <div class="opp-card">
+          <span class="opp-accent" style="background:var(--amber)"></span>
+          <div class="opp-title" style="color:var(--amber)">Retrofit energético</div>
+          <div class="opp-desc">Iluminação · Motores · Compressores · WHR. Retorno relativamente rápido. Elegível para BDMG Verde e FINAME Fundo Clima.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Potencial de redução por eixo de intervenção</div>
+        <div class="card-sub">Estimativas de curto e médio/longo prazo — referências nacionais e internacionais</div>
+        <div style="position:relative;height:260px"><canvas id="c-cenarios" role="img" aria-label="Potencial de redução por eixo de intervenção">Gestão e retrofit maior potencial de curto prazo</canvas></div>
+        <div class="card-source">PNEf (MME) · Cooperação BR-Alemanha 2023 · Guzzo 2024</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Potencial técnico — referências nacionais</div>
+        <div class="progress-row">
+          <span class="progress-label">Potencial técnico industrial — PNEf</span>
+          <div class="progress-track"><div class="progress-fill" style="width:25%;background:#185FA5"></div></div>
+          <span class="progress-val" style="color:#185FA5">25%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">Potencial em caldeiras/fornos/secadores</span>
+          <div class="progress-track"><div class="progress-fill" style="width:80%;background:#BA7517"></div></div>
+          <span class="progress-val" style="color:#854F0B">&gt;80%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">Redução consumo cal — Controle preditivo</span>
+          <div class="progress-track"><div class="progress-fill" style="width:2%;background:#1D9E75"></div></div>
+          <span class="progress-val" style="color:var(--teal)">2%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">Redução pico de potência — Controle preditivo</span>
+          <div class="progress-track"><div class="progress-fill" style="width:11%;background:#534AB7"></div></div>
+          <span class="progress-val" style="color:#3C3489">11%</span>
+        </div>
+        <div class="card-source">PNEf (MME) · Guzzo 2024 · Cooperação BR-Alemanha / GIZ 2023</div>
+      </div>
+    </div>
+
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+const PAGES = {
+  visao:'Indicadores estratégicos', consumo:'Consumo elétrico', emissoes:'Emissões de GEE',
+  intensidade:'Intensidade elétrica', setores:'Análise setorial', instrumentos:'Instrumentos e financiamento',
+  oportunidades:'Oportunidades de EE'
+};
+function nav(id, btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGES[id] || '';
+}
+
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gc = isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.055)';
+const tc = isDark?'#aaa':'#888';
+const base = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{display:false}},
+  scales:{
+    x:{ticks:{color:tc,font:{size:11,family:'DM Sans'}},grid:{color:gc}},
+    y:{ticks:{color:tc,font:{size:11,family:'DM Sans'}},grid:{color:gc}}
+  }
+};
+function makeChart(id, config){
+  const el = document.getElementById(id);
+  return el ? new Chart(el, config) : null;
+}
+
+const anos=[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024];
+const SD={
+  metal:{label:'Metalurgia',color:'#185FA5',data:[8439422,10670140,10801233,11941716,11730028,11916428,12724438,13402825,13707430,14013218]},
+  miner:{label:'Mineração',color:'#1D9E75',data:[6670476,5859519,5818967,6126430,5159331,5096753,5963926,6109484,6508949,6816953]},
+  quim:{label:'Química',color:'#BA7517',data:[2562485,2737005,2458055,2512961,2482027,2515848,2729670,2695484,2536572,2689863]},
+  nmet:{label:'Min. Não-Metálicos',color:'#D85A30',data:[2378918,2173676,2073901,2121370,2162221,2191132,2388587,2505723,2594819,2589219]},
+  alim:{label:'Alimentos',color:'#639922',data:[2033281,2012956,2045185,2137586,2161633,2265233,2448269,2531856,2683541,2812753]},
+  borr:{label:'Borracha/Plástico',color:'#888780',data:[570736,542633,571240,546810,543472,561427,592600,674384,670570,697968]},
+  papel:{label:'Papel/Celulose',color:'#534AB7',data:[315513,302434,294741,352943,264819,331694,365336,458292,558625,575044]}
+};
+const dados2024=[['Metalurgia',14013218,8439422],['Mineração',6816953,6670476],['Alimentos',2812753,2033281],['Química',2689863,2562485],['Min. Não-Metálicos',2589219,2378918],['Papel & Celulose',575044,315513],['Borracha & Plástico',697968,570736],['Demais Setores',5171232,5112532]];
+const tot2024=dados2024.reduce((a,b)=>a+b[1],0);
+const tbody=document.getElementById('tabela-consumo');
+dados2024.forEach(([n,v,v0])=>{
+  const cresc=((v-v0)/v0*100).toFixed(1);
+  const sinal=cresc>0?'+':'';
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${n}</td><td style="text-align:right;font-family:'DM Mono',monospace">${v.toLocaleString('pt-BR')}</td><td style="text-align:right">${(v/tot2024*100).toFixed(1)}%</td><td style="text-align:right;color:${cresc>0?'#3B6D11':'#A32D2D'}">${sinal}${cresc}%</td>`;
+  tbody.appendChild(tr);
+});
+
+makeChart('c-distrib',{
+  type:'bar',
+  data:{labels:['Industrial','Residencial','Comercial','Rural','Público'],
+    datasets:[
+      {label:'MG',data:[54,21,12,7,6],backgroundColor:'#185FA5',borderWidth:0},
+      {label:'Brasil',data:[36,30,18,6,9],backgroundColor:'#97C459',borderWidth:0}
+    ]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v+'%'},grid:{color:gc}}}}
+});
+makeChart('c-setor2024',{
+  type:'doughnut',
+  data:{labels:['Metalurgia','Mineração','Demais','Alimentos','Química','Min.NM','Borracha','Papel'],
+    datasets:[{data:[39.6,19.3,14.6,8.0,7.6,7.3,2.0,1.6],backgroundColor:['#185FA5','#1D9E75','#888780','#639922','#BA7517','#D85A30','#534AB7','#0F6E56'],borderWidth:1,borderColor:'#fff'}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+});
+makeChart('c-hist',{
+  type:'line',
+  data:{labels:anos,datasets:Object.values(SD).map(s=>({label:s.label,data:s.data,borderColor:s.color,tension:0.3,fill:false,pointRadius:2,borderWidth:2}))},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>(v/1e6).toFixed(1)+'M'},grid:{color:gc}}}}
+});
+const mgTotal=[52816804,54102216,54140401,56471770,55887031,55775627,60380065,61588199,64779090,67546467];
+makeChart('c-totalmg',{
+  type:'line',
+  data:{labels:anos,datasets:[{data:mgTotal.map(v=>Math.round(v/1000)),borderColor:'#185FA5',fill:true,backgroundColor:'rgba(24,95,165,0.07)',tension:0.3,pointRadius:2,borderWidth:2}]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v.toLocaleString('pt-BR')},grid:{color:gc}}}}
+});
+const crescArr=Object.values(SD).map(s=>({label:s.label,val:parseFloat(((s.data[9]-s.data[0])/s.data[0]*100).toFixed(1)),color:s.color})).sort((a,b)=>b.val-a.val);
+makeChart('c-cresc',{
+  type:'bar',
+  data:{labels:crescArr.map(d=>d.label),datasets:[{data:crescArr.map(d=>d.val),backgroundColor:crescArr.map(d=>d.color),borderWidth:0}]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:9},maxRotation:30},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v+'%'},grid:{color:gc}}}}
+});
+makeChart('c-gee2024',{
+  type:'bar',
+  data:{labels:['Agropecuária','Mud. Uso da Terra\ne Floresta (MUTEFL)','Energia','Proc. Industriais','Resíduos'],
+    datasets:[{data:[59.16,55.21,38.76,26.89,9.94],backgroundColor:['#639922','#1D9E75','#BA7517','#D85A30','#888780'],borderWidth:0}]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v+' Mt'},grid:{color:gc}}}}
+});
+makeChart('c-ippu',{
+  type:'doughnut',
+  data:{labels:['Produção de metais','Cimento e outras mat. primas industriais e minerais','Indústria química'],
+    datasets:[{data:[15.7171,10.9375,0.0029],backgroundColor:['#185FA5','#D85A30','#639922'],borderWidth:1,borderColor:'#fff'}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.label+': '+c.raw.toFixed(4)+' MtCO₂e';}}}}}
+});
+const anosGee=[2015,2016,2017,2018,2019,2020,2021,2022,2023];
+makeChart('c-gee-comp',{
+  type:'bar',
+  data:{labels:['Ferro gusa e aço','Cimento','Cal','Ferroligas','Magnésio','Amônia'],
+    datasets:[
+      {label:'2015',data:[13.8587,5.7683,3.4647,0.0497,0.1287,0.0035],backgroundColor:'#185FA5',borderWidth:0},
+      {label:'2023',data:[15.4005,7.4314,3.5061,0.1696,0.1470,0.0029],backgroundColor:'#D85A30',borderWidth:0}
+    ]},
+  options:{...base,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+c.raw.toFixed(4)+' MtCO₂e';}}}},
+    scales:{x:{ticks:{color:tc,font:{size:9}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v.toFixed(0)+' Mt'},grid:{color:gc}}}}
+});
+makeChart('c-cimento',{
+  type:'line',
+  data:{labels:anosGee,datasets:[{data:[5.77,5.43,5.40,5.69,6.42,6.51,6.82,5.55,7.43],borderColor:'#D85A30',fill:true,backgroundColor:'rgba(216,90,48,0.08)',tension:0.3,pointRadius:3,borderWidth:2}]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v.toFixed(1)+' MtCO₂e'},grid:{color:gc},min:4,max:9}}}
+});
+const anos11=[2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022];
+makeChart('c-intens',{
+  type:'line',
+  data:{labels:anos11,datasets:[
+    {label:'MG',data:[0.3127,0.3003,0.2974,0.2948,0.3025,0.3339,0.3306,0.3527,0.3633,0.3851,0.3879,0.3943],borderColor:'#185FA5',fill:false,tension:0.3,pointRadius:2,borderWidth:2},
+    {label:'BR',data:[0.1950,0.1963,0.1937,0.1907,0.1914,0.1962,0.1996,0.2011,0.1995,0.2036,0.2122,0.2117],borderColor:'#639922',fill:false,tension:0.3,pointRadius:2,borderWidth:2,borderDash:[5,3]}
+  ]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}}}
+});
+makeChart('c-indice',{
+  type:'line',
+  data:{labels:anos11,datasets:[
+    {label:'Consumo',data:[100,95.98,93.57,90.08,86.64,90.13,89.69,95.41,91.59,92.40,101.54,102.99],borderColor:'#185FA5',fill:false,tension:0.3,pointRadius:2,borderWidth:2},
+    {label:'VA',data:[100,99.96,98.39,95.55,89.58,84.41,84.84,84.59,78.85,75.04,81.87,81.69],borderColor:'#1D9E75',fill:false,tension:0.3,pointRadius:2,borderWidth:2,borderDash:[5,3]},
+    {label:'Intensidade',data:[100,96.02,95.11,94.28,96.71,106.77,105.72,112.79,116.16,123.13,124.03,126.07],borderColor:'#BA7517',fill:false,tension:0.3,pointRadius:2,borderWidth:2,borderDash:[2,4]}
+  ]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v.toFixed(0)},grid:{color:gc}}}}
+});
+
+let cSetorHist=null;
+function selectSetor(key,btn){
+  document.querySelectorAll('#setor-btns .sel-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const s=SD[key];
+  const v0=s.data[0],v9=s.data[9];
+  const cresc=((v9-v0)/v0*100).toFixed(1);
+  const part=(v9/tot2024*100).toFixed(1);
+  const vmax=Math.max(...s.data);
+  document.getElementById('kpi-setor').innerHTML=`
+    <div class="kpi"><div class="kpi-label">Consumo 2024</div><div class="kpi-value" style="color:${s.color}">${(v9/1e6).toFixed(2)} TWh</div><div class="kpi-sub">EPE 2025</div></div>
+    <div class="kpi"><div class="kpi-label">Participação 2024</div><div class="kpi-value" style="color:${s.color}">${part}%</div><div class="kpi-sub">do total industrial MG</div></div>
+    <div class="kpi"><div class="kpi-label">Crescimento 2015→2024</div><div class="kpi-value" style="color:${parseFloat(cresc)>0?'#2d7a45':'#8f2222'}">${parseFloat(cresc)>0?'+':''}${cresc}%</div><div class="kpi-sub">acumulado</div></div>
+    <div class="kpi"><div class="kpi-label">Pico histórico</div><div class="kpi-value" style="color:${s.color}">${(vmax/1e6).toFixed(2)} TWh</div><div class="kpi-sub">2015–2024</div></div>
+  `;
+  if(cSetorHist) cSetorHist.destroy();
+  cSetorHist=makeChart('c-setor-hist',{
+    type:'line',
+    data:{labels:anos,datasets:[{label:s.label,data:s.data,borderColor:s.color,backgroundColor:s.color+'18',fill:true,tension:0.3,pointRadius:3,borderWidth:2}]},
+    options:{...base,scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>(v/1e6).toFixed(1)+'M'},grid:{color:gc}}}}
+  });
+}
+selectSetor('metal',document.querySelector('#setor-btns .sel-btn'));
+
+makeChart('c-metais',{
+  type:'bar',
+  data:{labels:['Ferro-gusa — Hidro','Ferro-gusa — Termo','Ferro-ligas — Hidro'],
+    datasets:[{data:[174,279.1,7.8],backgroundColor:['#185FA5','#D85A30','#1D9E75'],borderWidth:0}]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:9}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v+' MW'},grid:{color:gc}}}}
+});
+makeChart('c-miner',{
+  type:'bar',
+  data:{labels:['Mineração — Solar','Mineração — Hidro','Mineração — Termo','Não-Ferrosos — Hidro'],
+    datasets:[{data:[681.3,546.9,30,148.1],backgroundColor:['#BA7517','#185FA5','#D85A30','#1D9E75'],borderWidth:0}]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:9},maxRotation:20},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v+' MW'},grid:{color:gc}}}}
+});
+
+const cemigAnos=['2022T1','2022T2','2022T3','2022T4','2023T1','2023T2','2023T3','2023T4','2024T1','2024T2','2024T3','2024T4','2025T1'];
+const cemigVals=[4.563,0.904,5.995,14.962,50.848,37.122,24.247,19.711,138.082,15.372,2.505,3.061,165.808];
+makeChart('c-cemig',{
+  type:'bar',
+  data:{labels:cemigAnos,datasets:[{data:cemigVals,backgroundColor:cemigVals.map((_,i)=>i>=12?'#1D9E75':'#185FA5'),borderWidth:0}]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:9},maxRotation:45},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v+' GWh'},grid:{color:gc}}}}
+});
+makeChart('c-pee',{
+  type:'bar',
+  data:{labels:['Hospitais','Cidades','Chamada Pública','Escolas','Comunidades','Campo','Desempenho'],
+    datasets:[{data:[154.7,126.9,76.1,67.3,55.8,9.7,0.1],backgroundColor:['#185FA5','#1D9E75','#BA7517','#639922','#534AB7','#D85A30','#888780'],borderWidth:0}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:tc,font:{size:10},callback:v=>'R$'+v+'M'},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}}}
+});
+makeChart('c-bdmg',{
+  type:'bar',
+  data:{labels:[2019,2020,2021,2022,2023,2024],datasets:[{data:[5.2,13.8,18.7,21.4,47.2,35.9],backgroundColor:['#185FA5','#185FA5','#185FA5','#185FA5','#185FA5','#1D9E75'],borderWidth:0}]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:11}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>'R$'+v+'M'},grid:{color:gc}}}}
+});
+
+makeChart('c-cenarios',{
+  type:'bar',
+  data:{labels:['Gestão e processos\n(SGEE)','Retrofit\n(motores/ilum.)','Digitalização\ne automação','Eletrificação\nindustrial','Novas\ntecnologias'],
+    datasets:[
+      {label:'Curto prazo',data:[8,6,4,2,1],backgroundColor:'#185FA5',borderWidth:0},
+      {label:'Médio/longo prazo',data:[2,4,6,8,14],backgroundColor:'#97C459',borderWidth:0}
+    ]},
+  options:{...base,plugins:{legend:{display:false}},
+    scales:{x:{stacked:true,ticks:{color:tc,font:{size:9}},grid:{color:gc}},y:{stacked:true,ticks:{color:tc,font:{size:10},callback:v=>v+'%'},grid:{color:gc},max:20}}}
+});
+makeChart('c-cenarios2',{
+  type:'bar',
+  data:{labels:['Gestão\n(SGEE)','Retrofit','Digitalização','Eletrificação','Novas\ntecnologias'],
+    datasets:[
+      {label:'Curto prazo',data:[8,6,4,2,1],backgroundColor:'#185FA5',borderWidth:0},
+      {label:'Médio/longo prazo',data:[2,4,6,8,14],backgroundColor:'#97C459',borderWidth:0}
+    ]},
+  options:{...base,plugins:{legend:{display:false}},
+    scales:{x:{stacked:true,ticks:{color:tc,font:{size:9}},grid:{color:gc}},y:{stacked:true,ticks:{color:tc,font:{size:10},callback:v=>v+'%'},grid:{color:gc},max:20}}}
+});
+
+function simular(){
+  if(!document.getElementById('sl-metal')) return;
+  const pM=+document.getElementById('sl-metal').value/100;
+  const pC=+document.getElementById('sl-cim').value/100;
+  const pO=+document.getElementById('sl-outros').value/100;
+  const fco2=+document.getElementById('sl-co2').value;
+  const custo=+document.getElementById('sl-custo').value;
+  document.getElementById('vl-metal').textContent=Math.round(pM*100)+'%';
+  document.getElementById('vl-cim').textContent=Math.round(pC*100)+'%';
+  document.getElementById('vl-outros').textContent=Math.round(pO*100)+'%';
+  document.getElementById('vl-co2').textContent=fco2.toFixed(2);
+  document.getElementById('vl-custo').textContent='R$ '+custo;
+  const base2024=35366251;
+  const grp1=14013218+6816953;
+  const grp2=2589219;
+  const grp3=base2024-grp1-grp2;
+  const reduc=grp1*pM+grp2*pC+grp3*pO;
+  document.getElementById('r-reduc').textContent=Math.round(reduc/1000).toLocaleString('pt-BR')+' GWh';
+  document.getElementById('r-cons').textContent=Math.round((base2024-reduc)/1000).toLocaleString('pt-BR')+' GWh';
+  document.getElementById('r-co2').textContent=(reduc/1000*fco2/1000).toFixed(3)+' MtCO₂e';
+  document.getElementById('r-econ').textContent='R$ '+Math.round(reduc/1000*custo/1e6).toLocaleString('pt-BR')+' mi';
+  const meta=base2024*0.10;
+  const ok=reduc>=meta;
+  const box=document.getElementById('plac-status');
+  box.textContent=ok?'Cenário atinge a meta PLAC-MG de +10% de eficiência até 2030.':'Abaixo da meta PLAC-MG (+10%). Redução adicional necessária: '+Math.round((meta-reduc)/1000).toLocaleString('pt-BR')+' GWh.';
+  box.style.background=ok?'var(--green-light)':'var(--red-light)';
+  box.style.color=ok?'var(--green)':'var(--red)';
+  box.style.border=ok?'1px solid rgba(45,122,69,0.2)':'1px solid rgba(143,34,34,0.2)';
+}
+simular();
+
+makeChart('c-traj-emis',{
+  type:'line',
+  data:{labels:[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024],
+    datasets:[{data:[23.27,25.51,25.85,26.45,25.73,25.22,28.01,25.78,26.66,26.89],borderColor:'#D85A30',fill:true,backgroundColor:'rgba(216,90,48,0.08)',tension:0.3,pointRadius:3,borderWidth:2}]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v+' Mt'},grid:{color:gc},min:20}}}
+});
+makeChart('c-traj-cemig',{
+  type:'bar',
+  data:{labels:['2022','2023','2024','2025*'],datasets:[{data:[26.4,131.9,159.0,170.2],backgroundColor:['#185FA5','#185FA5','#185FA5','#1D9E75'],borderWidth:0}]},
+  options:{...base,scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>v+' GWh'},grid:{color:gc}}}}
+});
+makeChart('c-cobertura',{
+  type:'radar',
+  data:{
+    labels:['Consumo elétrico','Emissões GEE','Intensidade EE','Instrumentos financeiros','Potencial/oportunidades','Territorialização','Consumo térmico'],
+    datasets:[
+      {label:'Cobertura atual',data:[90,70,60,55,25,10,15],backgroundColor:'rgba(24,95,165,0.12)',borderColor:'#185FA5',pointBackgroundColor:'#185FA5',pointRadius:4,borderWidth:2},
+      {label:'Cobertura necessária',data:[100,100,100,85,80,60,70],backgroundColor:'rgba(29,158,117,0.08)',borderColor:'#1D9E75',pointBackgroundColor:'#1D9E75',pointRadius:4,borderWidth:2,borderDash:[5,3]}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{r:{ticks:{color:tc,font:{size:9},stepSize:20},grid:{color:gc},pointLabels:{color:tc,font:{size:10,family:'DM Sans'}}}}}
+});
+</script>
+</body>
+</html>
